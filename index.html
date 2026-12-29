@@ -53,6 +53,15 @@ li:has(input:checked) label :is(p,small){opacity:.65}
 .go a,.go button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;text-decoration:none;border:0;cursor:pointer;background:none;box-shadow:inset 0 0 0 2px currentColor}
 .go .m{background:var(--ac);color:var(--on);box-shadow:none}
 .go .t{box-shadow:none;padding:0 6px;text-decoration:underline}
+.st{margin:10px 0 0 40px;font-size:15px;line-height:1.4}.st:empty{display:none}
+.st p{margin:0}.st div{display:flex;flex-wrap:wrap;gap:4px 14px}
+.st button{min-height:44px;border:0;padding:0;background:none;text-decoration:underline;font-weight:700;cursor:pointer;text-align:left}
+.st label{display:flex;grid-template-columns:none;align-items:center;gap:8px;font-weight:700}
+.st input{width:auto;height:44px;margin:0;padding:0 10px;font:700 16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);display:block;border-width:2px}
+li.next{box-shadow:0 0 0 3px var(--ac),0 6px 18px #0004}
+li.skip label:first-child{opacity:.55}li.skip label:first-child b{text-decoration:line-through}
+time s{opacity:.6;font-weight:400;margin-right:6px}
+.sum{margin:0 0 6px;font-size:15px}.sum:empty{display:none}
 .op{display:grid;gap:8px;margin-top:12px}
 .op[hidden]{display:none}
 .op button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;text-align:left;padding:11px 12px;border:2px solid transparent;border-radius:13px;background:var(--card);cursor:pointer;min-height:44px}
@@ -213,10 +222,67 @@ const ios=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='
 const map=(q,id)=>ios?'comgooglemaps://?q='+encodeURIComponent(q):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+(id?'&query_place_id='+id:'');
 const sid=(d,j)=>d.l[j][2]||d.k+j;
 const card=(i,j)=>{const d=D[i],[w,o]=d.l[j],id=sid(d,j),c=o[pick[id]]?pick[id]|0:0,[b,p,h,q,pid,tel]=o[c],m=o.length>1;
-return `<label><input type="checkbox" id="${id}" ${done[id]?'checked':''}><span><time>${w}</time><b>${b}</b>${p?`<p>${p}</p>`:''}${h?`<small>${h}</small>`:''}</span></label>${q||m?`<div class="go">${q?`<a class="m" href="${map(q,pid)}"${ios?'':' target="_blank" rel="noopener"'}>Google Maps</a>${ios?`<a href="https://maps.apple.com/?q=${encodeURIComponent(q)}">Apple Maps</a>`:''}`:''}${m?`<button data-g="${id}" aria-expanded="false" aria-controls="o-${id}">Ganti (${c+1}/${o.length})</button>`:''}${tel?`<a class="t" href="tel:${tel.replace(/\D/g,'').replace(/^0/,'+62')}">${tel}</a>`:''}</div>`:''}${m?`<div class="op" id="o-${id}" hidden>${o.map((x,n)=>`<button data-o="${n}" aria-pressed="${n===c}"><span><b>${x[0]}</b><span>${x[1]}</span></span></button>`).join('')}</div>`:''}`};
+return `<label><input type="checkbox" id="${id}" ${done[id]?'checked':''}><span><time>${w}</time><b>${b}</b>${p?`<p>${p}</p>`:''}${h?`<small>${h}</small>`:''}</span></label><div class="st"></div>${q||m?`<div class="go">${q?`<a class="m" href="${map(q,pid)}"${ios?'':' target="_blank" rel="noopener"'}>Google Maps</a>${ios?`<a href="https://maps.apple.com/?q=${encodeURIComponent(q)}">Apple Maps</a>`:''}`:''}${m?`<button data-g="${id}" aria-expanded="false" aria-controls="o-${id}">Ganti (${c+1}/${o.length})</button>`:''}${tel?`<a class="t" href="tel:${tel.replace(/\D/g,'').replace(/^0/,'+62')}">${tel}</a>`:''}</div>`:''}${m?`<div class="op" id="o-${id}" hidden>${o.map((x,n)=>`<button data-o="${n}" aria-pressed="${n===c}"><span><b>${x[0]}</b><span>${x[1]}</span></span></button>`).join('')}</div>`:''}`};
 nav.innerHTML=D.map((d,i)=>`<button data-i="${i}">${d.tab}</button>`).join('');
-s.innerHTML=D.map((d,i)=>{const [bg,ink,cd,ac,on,tt]=d.c.split(',');return `<section aria-label="${d.tab}" style="--bg:${bg};--ink:${ink};--card:${cd};--ac:${ac};--on:${on};--tt:${tt}">${pics[i]}<div class="sc"><div class="top"><div class="tt"><h1>${d.h}</h1><p class="lead">${d.t}</p></div></div><div class="in"><div class="box prog"><span id="num-${i}"></span><span class="bar"><i id="fill-${i}"></i></span><button data-r="${i}">Ulangi</button></div><ul>${d.l.map((_,j)=>`<li data-s="${i},${j}">${card(i,j)}</li>`).join('')}</ul>${d.tip?`<div class="box"><h2>${d.tip[0]}</h2><p>${d.tip[1]}</p></div>`:''}</div></div></section>`}).join('');
-const count=i=>{const d=D[i],n=d.l.filter((_,j)=>done[sid(d,j)]).length;$('num-'+i).textContent=n+' dari '+d.l.length+' selesai';$('fill-'+i).style.width=n/d.l.length*100+'%'};
+s.innerHTML=D.map((d,i)=>{const [bg,ink,cd,ac,on,tt]=d.c.split(',');return `<section aria-label="${d.tab}" style="--bg:${bg};--ink:${ink};--card:${cd};--ac:${ac};--on:${on};--tt:${tt}">${pics[i]}<div class="sc"><div class="top"><div class="tt"><h1>${d.h}</h1><p class="lead">${d.t}</p></div></div><div class="in"><div class="box"><div class="prog"><span id="num-${i}"></span><span class="bar"><i id="fill-${i}"></i></span><button data-r="${i}">Ulangi</button></div><p class="sum" id="sum-${i}" aria-live="polite"></p></div><ul>${d.l.map((_,j)=>`<li data-s="${i},${j}">${card(i,j)}</li>`).join('')}</ul>${d.tip?`<div class="box"><h2>${d.tip[0]}</h2><p>${d.tip[1]}</p></div>`:''}</div></div></section>`}).join('');
+// ---------- jadwal menyesuaikan ----------
+// id: [menit perjalanan ke sini, menit minimum di sini, sifat]
+// l boleh dilewati, d dicentang saat berangkat, f jam tetap, angka = paling lambat (menit sejak 00.00)
+const W={a0:[20,45],ab:[30,25,'l'],a1:[10,25,'l'],ak:[30,35,'l'],a5:[10,0,1380],
+bf:[0,10],b0:[5,45,'d'],b1:[0,35,'l'],b2:[25,75],bl:[15,45],bi:[10,20],b4:[10,20],bc:[5,40,'l'],bq:[10,90,1170],
+c0:[5,75],c1:[10,40,690],c2:[25,50],c3:[45,20],c4:[0,30,'d'],c5:[0,60,'f'],c6:[5,30,'l'],cc:[5,40,'l'],c7:[5,10,'f'],c8:[0,0],
+d0:[10,40,'l'],d1:[10,60,'f'],d2:[20,50],d3:[20,75,'l'],dm:[25,60],d4:[25,50],dg:[10,10],d5:[10,0,1350],
+e0:[0,150,'d'],e1:[0,120],e2:[35,45],e3:[0,160,'d',915],ep:[20,45],ek:[15,30],e4:[20,45],
+fc:[10,40,'l'],f0b:[20,30,'l'],f1:[20,45],f2:[20,20],fg:[10,10],f3:[10,10],f4:[0,35,'d',840],f5:[0,10,880],f6:[0,0,'f']};
+const force=load('trip-bdg-atur');
+const base=i=>+new Date(2026,11,29+i),min=(i,ts)=>Math.floor((ts-base(i))/6e4);
+const jam=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')};
+const up=m=>Math.ceil(m/5)*5,lama=m=>m<60?m+' menit':(m/60|0)+' jam'+(m%60?' '+m%60+' menit':'');
+const tutup=o=>{const a=/(?:sampai |–)(\d\d)\.(\d\d)/.exec(o[2]||'');if(!a)return Infinity;const m=a[1]*60+ +a[2];return m<360?m+1440:m};
+const susun=(i,now)=>{
+  const d=D[i];if(d.k==='g')return null;
+  let prev=0;const L=d.l.map((s,j)=>{const id=sid(d,j),[h,n]=s[0].split('.').map(Number);let p=h*60+n;if(p<prev)p+=1440;prev=p;const w=W[id],o=s[1][pick[id]]||s[1][0];
+    return {id,j,p,tr:w[0],st:w[1],l:w.includes('l'),d:w.includes('d'),f:w.includes('f'),max:w.slice(2).find(x=>typeof x==='number')||Infinity,close:tutup(o),o,s,done:done[id]}});
+  let last=-1;L.forEach((x,j)=>{if(x.done>1){x.at=min(i,x.done);if(x.at>=0&&x.at<1800)last=j}});
+  L.forEach((x,j)=>{x.skip=j>last&&!x.done&&force[x.id]==='skip'?'manual':0});
+  const jalan=last>=0;
+  for(let guard=0;guard<20;guard++){
+    let t=jalan?L[last].at+(L[last].d?L[last].st:0):null,first=true,bad=null,lompat=0;
+    for(let j=last+1;j<L.length;j++){const x=L[j];x.warn='';if(x.done)continue;if(x.skip){lompat=Math.max(lompat,W[x.id][0]);continue}x.tr=Math.max(W[x.id][0],lompat);lompat=0;
+      x.e=t==null?x.p:x.f?Math.max(x.p,up(t+x.tr)):Math.max(x.p,up(t+x.tr));x.siap=t==null?null:t+x.tr;
+      if(t!=null){
+        const telat=x.e+x.st>x.close&&x.e>x.p,lewat=x.e>x.max||(x.f&&x.e>x.p);
+        if((telat||lewat||x.p+x.st>x.close)&&force[x.id]!=='keep'){
+          if((telat||x.p+x.st>x.close)&&x.l){bad=[x,'tutup '+jam(x.close)];break}
+          const c=L.slice(last+1,j).filter(y=>y.l&&!y.done&&!y.skip&&force[y.id]!=='keep').pop();
+          if(c&&(telat||lewat)){bad=[c,'supaya sempat ke '+x.o[0]];break}
+          x.warn=x.e+x.st>x.close?'Mungkin tidak keburu, tutup '+jam(x.close)+'.':x.f?'Terlambat dari jam '+jam(x.p)+'.':'Sudah lewat batas '+jam(x.max)+', persingkat kegiatan.';
+        }
+        if(first&&now!=null&&now>=x.close)x.warn='Sudah lewat jam tutup '+jam(x.close)+'. Centang kalau tadi sudah ke sini.';t=x.e+x.st;if(first&&now!=null&&now>t)t=now;
+      } first=false}
+    if(!bad)break;bad[0].skip=bad[1];
+  }
+  return {L,last,jalan};
+};
+const segar=i=>{const now=min(i,Date.now()),R=susun(i,now>=0&&now<1800?now:null);if(!R)return;
+  const {L,last,jalan}=R,sec=s.children[i],nx=L.findIndex((x,j)=>j>last&&!x.done&&!x.skip);
+  L.forEach((x,j)=>{const li=sec.querySelectorAll('li')[j],T=li.querySelector('time'),st=li.querySelector('.st'),geser=jalan&&j>last&&!x.done&&!x.skip&&x.e!==x.p;
+    T.innerHTML=geser?`<s>${jam(x.p)}</s>${jam(x.e)}`:jam(x.p);
+    li.classList.toggle('next',jalan&&j===nx);li.classList.toggle('skip',!!x.skip);
+    let h='';
+    const alt=x.s[1].findIndex((o,n)=>{const e=x.e||x.p;return n!==(pick[x.id]|0)&&o[2]&&e+x.st<=tutup(o)}),ganti=alt>=0?`<button data-alt="${alt}">Ganti ke ${x.s[1][alt][0]}</button>`:'';
+    if(x.done>1){if(st.contains(document.activeElement))return;const q=new Date(x.done);h=`<label>${x.d?'Berangkat':'Selesai'} <input type="time" id="t-${x.id}" value="${String(q.getHours()).padStart(2,'0')}:${String(q.getMinutes()).padStart(2,'0')}"></label>`}
+    else if(x.skip)h=`<p>Dilewati${x.skip==='manual'?'.':', '+x.skip+'.'}</p><div><button data-f="keep">Tetap ke sini</button>${/^tutup/.test(x.skip)?ganti:''}</div>`;
+    else if(jalan&&j>last){const batas=x.close-x.st-x.tr;
+      if(j===nx){const b=x.e-x.tr;h=`<p><strong>Berikutnya.</strong> ${x.tr?`Berangkat sekitar ${jam(b)}, tiba ${jam(x.e)}.`:`Mulai ${jam(x.e)}.`}${batas<1700&&batas>=b&&!x.warn?` Paling lambat berangkat ${jam(batas)}, tutup ${jam(x.close)}.`:''}</p>`}
+      if(x.warn)h+=`<p>${x.warn}</p>`;
+      if(x.warn&&ganti||j===nx&&x.l)h+=`<div>${x.warn?ganti:''}${j===nx&&x.l?'<button data-f="skip">Lewati</button>':''}</div>`}
+    if(st.innerHTML!==h&&st.dataset.h!==h){st.innerHTML=h;st.dataset.h=h}});
+  const sk=L.filter(x=>x.skip&&x.skip!=='manual').map(x=>x.o[0]),x=L[nx];let m='';
+  if(jalan&&x){const g=x.e-x.p,c=x.p-x.siap;m=g>0?`Mundur ${lama(g)}, jadwal berikutnya sudah digeser.`:c>=10&&!sk.length?`Lebih cepat ${lama(c)}. Santai saja, jadwal tetap.`:'Sesuai jadwal.'}
+  if(sk.length)m+=` Dilewati: ${sk.join(', ')}.`;
+  if($('sum-'+i).textContent!==m)$('sum-'+i).textContent=m};
+const count=i=>{const d=D[i],n=d.l.filter((_,j)=>done[sid(d,j)]).length;$('num-'+i).textContent=n+' dari '+d.l.length+' selesai';$('fill-'+i).style.width=n/d.l.length*100+'%';segar(i)};
 D.forEach((_,i)=>count(i));
 let cur=-1;
 const mark=i=>{if(i===cur)return;cur=i;[...nav.children].forEach((b,j)=>b.setAttribute('aria-current',j===i));const b=nav.children[i];nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});$('p').disabled=!i;$('n').disabled=i===D.length-1;[...s.children].forEach((x,j)=>{x.inert=j!==i;x.classList.toggle('on',j===i)})};
@@ -227,14 +293,23 @@ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.d
 $('p').onclick=()=>go(cur-1);$('n').onclick=()=>go(cur+1);
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 addEventListener('resize',()=>go(cur,true));
-s.addEventListener('change',e=>{const id=e.target.id;if(e.target.checked)done[id]=1;else delete done[id];save('trip-bdg',done);count(D.findIndex(d=>d.l.some((_,j)=>sid(d,j)===id)))});
+const hari=id=>D.findIndex(d=>d.l.some((_,j)=>sid(d,j)===id));
+s.addEventListener('change',e=>{let id=e.target.id;
+ if(e.target.type==='time'){id=id.slice(2);if(!e.target.value)return;const i=hari(id),[h,n]=e.target.value.split(':').map(Number),q=new Date(done[id]);
+  // jam dini hari sesudah malam dihitung hari berikutnya
+  const lama0=min(i,done[id]),di=lama0>=0&&lama0<1800;if(di){q.setTime(base(i));if(h<4&&lama0>=1080)q.setDate(q.getDate()+1)}
+  q.setHours(h,n,0,0);done[id]=+q;save('trip-bdg',done);e.target.blur();count(i);return}
+ if(e.target.checked)done[id]=Date.now();else delete done[id];save('trip-bdg',done);count(hari(id))});
 s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset;
- if(r.r!=null){D[r.r].l.forEach((_,j)=>{const id=sid(D[r.r],j);delete done[id];$(id).checked=false});save('trip-bdg',done);count(+r.r)}
+ if(r.r!=null){D[r.r].l.forEach((_,j)=>{const id=sid(D[r.r],j);delete done[id];delete force[id];$(id).checked=false});save('trip-bdg',done);save('trip-bdg-atur',force);count(+r.r)}
+ if(r.f){const id=b.closest('li').querySelector('input').id;if(r.f==='keep'&&force[id]==='skip')delete force[id];else force[id]=r.f;save('trip-bdg-atur',force);count(hari(id));return}
+ if(r.alt!=null)r.o=r.alt;
  if(r.g){const o=$('o-'+r.g);o.hidden=!o.hidden;b.setAttribute('aria-expanded',!o.hidden)}
- if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];save('trip-bdg-pilih',pick);save('trip-bdg',done);count(i)}li.innerHTML=card(i,j);li.querySelector('[data-g]').focus()}
+ if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];delete force[id];save('trip-bdg-pilih',pick);save('trip-bdg',done);save('trip-bdg-atur',force)}li.innerHTML=card(i,j);count(i);li.querySelector('[data-g]').focus()}
 });
-const n=new Date(),i=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,11,29))/864e5);
+const n=new Date(Date.now()-4*36e5),i=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,11,29))/864e5);
 go(i>=0&&i<6?i:0,true);
+const detak=()=>D.forEach((_,i)=>segar(i));setInterval(detak,3e4);document.addEventListener('visibilitychange',detak);
 }
 </script>
 </body>
