@@ -229,14 +229,18 @@ const hangat=id=>['18.30',[['Steamboat di kabin','Kuah hangat, pesan paketnya di
 const siang=(w,id)=>[w,[['Teuan','Makanan berkuah dan nasi hainan yang lembut, tempatnya tenang.',...teuan.slice(2)],uyut,alasd],id];
 const pagi=['09.00',[['Jalan pagi di sekitar kabin','Udara segar, tidak perlu jauh-jauh.'],...C0.find(s=>s[2]==='c0')[1].slice(1,2),C0.find(s=>s[2]==='c0')[1][0]],'cp'];
 const sisaC=C0.filter(s=>!['c0','c1','c2'].includes(s[2]));
+const neo=['Buka 06.00–22.00','Neo Locker Stasiun Bandung','ChIJV6ACwOLnaC4RzHRNUEgYFco','0895-4032-00105'],amn=['Buka 06.00–21.00','Penitipan Barang Stasiun Bandung Amanah','ChIJB9mqpDjnaC4RcKQOK9Xonc0','0822-6025-9280'];
+const titip=w=>[w,[['Titip barang di penginapan tadi malam','Paling gampang. Minta izin resepsionis sampai 31 Desember siang.'],['Titip barang di apartemen Dago','Tanya dulu apakah boleh sebelum check-in. Tidak perlu diambil lagi besok.'],['Titip barang di Neo Locker','Dekat pintu utara Stasiun Bandung, sekitar Rp15.000 per barang.',...neo],['Titip barang di Amanah','Seberang stasiun, sekitar Rp10.000 per barang.',...amn]],'tb'];
+const jemput=w=>[w,[['Ambil barang di penginapan','Cek jumlah tasnya sebelum pergi.'],['Barang sudah di apartemen Dago','Tidak perlu mampir, langsung check-in.'],['Ambil barang di Neo Locker','Bawa tanda terima. Pusat kota makin padat sore hari.',...neo],['Ambil barang di Amanah','Bawa tanda terima. Pusat kota makin padat sore hari.',...amn]],'ta'];
+const sisip=(L,id,s)=>L.flatMap(x=>x[2]===id?[s,x]:[x]);
 const PLAN={
-A:{n:'Sesuai rencana',s:'Berangkat pagi, semua wahana jalan.',b:B0,c:C0,bt:BT,ct:CT},
+A:{n:'Sesuai rencana',s:'Berangkat pagi, semua wahana jalan.',b:[titip('07.10'),...B0],c:sisip(C0,'c3',jemput('13.00')),bt:BT,ct:CT},
 B:{n:'Berangkat siang',s:'Urusan pagi di Bandung dulu, lalu naik ke Lembang.',bt:'Rabu 30 Desember. Pagi di Bandung, siang naik ke Lembang.',ct:'Kamis 31 Desember. Pagi santai, tidur siang, lalu kembang api.',
- b:[['07.40',[['Urusan pagi di Bandung','Datang awal supaya antreannya pendek.']],'B1'],ambil('bf','11.00'),ambil('b0','11.30','Jas hujan di tempat yang gampang diambil.'),siang('12.45','B4'),ambil('bi','14.00'),ambil('b4','14.30','Langsung istirahat. Pesan makan malam di lobi.'),hangat('B7')],
- c:[pagi,...C0.slice(1)]},
+ b:[['07.40',[['Urusan pagi di Bandung','Datang awal supaya antreannya pendek.']],'B1'],titip('10.30'),ambil('bf','11.00'),ambil('b0','11.30','Jas hujan di tempat yang gampang diambil.'),siang('12.45','B4'),ambil('bi','14.00'),ambil('b4','14.30','Langsung istirahat. Pesan makan malam di lobi.'),hangat('B7')],
+ c:[pagi,...sisip(C0,'c3',jemput('13.00')).slice(1)]},
 C:{n:'Santai, naik mobil',s:'Tanpa wahana. Motor ditinggal, pergi dengan mobil online.',bt:'Rabu 30 Desember. Bangun siang dan istirahat di kabin.',ct:'Kamis 31 Desember. Turun dengan mobil, istirahat sebelum malam.',
- b:[['09.30',[['Bangun siang dan sarapan','Titipkan motor di penginapan sampai besok.']],'C1'],['11.30',[['Mobil online ke Lembang','Bawa satu ransel per orang.']],'C2'],siang('12.45','C3'),['14.15',[['Check-in Bobocabin','Check-in mulai 14.00. Tidur siang.',...bobo]],'C4'],hangat('C5')],
- c:[pagi,['10.45',[['Check-out dan mobil online turun','Pesan lebih awal, jalur Lembang ramai.']],'C6'],['11.45',C0.find(s=>s[2]==='c2')[1],'C7'],['13.15',[['Ambil motor','Di penginapan pertama, lalu ke Dago.']],'C8'],...sisaC]},
+ b:[['09.30',[['Bangun siang dan sarapan','Titipkan motor di penginapan sampai besok.']],'C1'],titip('10.30'),['11.30',[['Mobil online ke Lembang','Bawa satu ransel per orang.']],'C2'],siang('12.45','C3'),['14.15',[['Check-in Bobocabin','Check-in mulai 14.00. Tidur siang.',...bobo]],'C4'],hangat('C5')],
+ c:[pagi,['10.45',[['Check-out dan mobil online turun','Pesan lebih awal, jalur Lembang ramai.']],'C6'],['11.45',C0.find(s=>s[2]==='c2')[1],'C7'],['13.15',[['Ambil motor','Di penginapan pertama, lalu ke Dago.']],'C8'],jemput('13.35'),...sisaC]},
 D:{n:'Tetap di Bandung',s:'Bobocabin digeser, 30 Desember istirahat di kota.',bt:'Rabu 30 Desember. Istirahat di Bandung, tidak ke Lembang.',ct:'Kamis 31 Desember. Lihat kondisi dulu, Braga tidak wajib.',
  b:[['07.30',[['Hubungi Bobocabin','Tanya ubah tanggal atau pembatalan sebelum jam check-in.',...bobo]],'D1'],['08.00',[['Perpanjang penginapan satu malam','Tanya resepsionis sebelum check-out.']],'D2'],['09.00',[['Urusan pagi, lalu istirahat','Tidur lagi kalau perlu.']],'D3'],['13.00',[['Dapoer Pandan Wangi','Ada sop ikan yang ringan, dekat dari penginapan.','Buka 10.00–22.00','Dapoer Pandan Wangi Dago','ChIJoVtamGPnaC4R3toCT5BDdnM','022-32095012'],['Pesan antar','Bubur atau sup hangat, makan di kamar.']],'D4'],['16.30',[['Kafe dekat penginapan','Hanya kalau badan segar. Pesan minuman hangat.','Buka 07.00–23.00','De.u Coffee Dago Bandung','ChIJjbQvAQDnaC4R94kvYcp4f8g','0877-5668-8232'],['Istirahat di kamar','Simpan tenaga untuk besok.']],'D5'],['19.00',[['Makan malam hangat','Pesan antar, lalu tidur awal.']],'D6']],
  c:[['09.30',[['Sarapan dan berkemas','Pelan-pelan saja.']],'D7'],['11.30',[['Makan siang di Dapoer Pandan Wangi','Searah ke apartemen Dago.','Buka 10.00–22.00','Dapoer Pandan Wangi Dago','ChIJoVtamGPnaC4R3toCT5BDdnM','022-32095012']],'D8'],...sisaC]},
@@ -264,7 +268,7 @@ s.innerHTML=D.map((d,i)=>{const [bg,ink,cd,ac,on,tt]=d.c.split(',');return `<sec
 // l boleh dilewati, d dicentang saat berangkat, f jam tetap, angka = paling lambat (menit sejak 00.00)
 const W={a0:[20,45],a5:[10,0,1380],
 bf:[0,10],b0:[5,45,'d'],b1:[0,35,'l'],b2:[25,75],bl:[15,45],bi:[10,20],b4:[10,20],bc:[5,40,'l'],bq:[10,90,1170],
-c0:[5,75],c1:[10,40,690],c2:[25,50],c3:[45,20],c4:[0,30,'d'],c5:[0,60,'f'],c6:[5,30,'l'],cc:[5,40,'l'],c7:[5,10,'f'],c8:[0,0],
+c0:[5,75],c1:[10,40,690],c2:[25,50],c3:[15,20],tb:[20,10],ta:[40,10],c4:[0,30,'d'],c5:[0,60,'f'],c6:[5,30,'l'],cc:[5,40,'l'],c7:[5,10,'f'],c8:[0,0],
 d0:[10,40,'l'],d1:[10,60,'f'],d2:[20,50],d3:[20,75,'l'],dm:[25,60],db:[30,25,'l'],dl:[10,45],dk:[30,30,'l'],dg:[10,5],d5:[10,0,1380],
 e0:[0,150,'d'],e1:[0,120],e2:[35,45],e3:[0,160,'d',915],ep:[20,45],ek:[15,30],ei:[20,45],
 fc:[10,40,'l'],f0b:[20,30,'l'],f1:[20,45],f2:[20,20],fg:[10,10],f3:[10,10],f4:[0,35,'d',840],f5:[0,10,880],f6:[0,0,'f'],
@@ -327,7 +331,7 @@ const segar=i=>{const now=min(i,Date.now()),R=susun(i,now>=0&&now<1800?now:null)
       if(sampai||x.warn&&ganti)h+=`<div>${sampai}${x.warn?ganti:''}</div>`}
     else if(!jalan&&!x.done&&sampai)h=`<div>${sampai}</div>`;
     if(j===nx&&di<0&&!x.done){
-      const c=(k,n)=>`<button data-j="${k}">${n}</button>`,sini=x.o[3]&&!x.d;
+      const c=(k,n)=>`<button data-j="${k}">${n}</button>`,sini=x.o[3]&&!x.d&&x.id!=='tb'&&x.id!=='ta';
       if(tanya[x.id]==='kenapa')h+=`<p><strong>Kenapa tidak jadi?</strong></p><div class="ch">${c('capek','Capek')}${c('ramai','Terlalu ramai')}${c('tutup','Tutup')}${c('hujan','Hujan')}${c('lain','Tidak tertarik')}${c('batal','Kembali')}</div>`;
       else if(tanya[x.id]==='ganti')h+=`<p><strong>Mau ganti ke mana?</strong></p><div class="ch">${x.s[1].map((o,n)=>n===(pick[x.id]|0)?'':`<button data-alt="${n}">${o[0]}</button>`).join('')}${c('lewat','Lewati saja')}${c('batal','Kembali')}</div>`;
       else if(force[x.id]==='jadi')h+=`<p>Jawabanmu: jadi.${tunda[x.id]?` Mundur ${lama(tunda[x.id])}.`:''}</p><div><button data-j="ulang">Ubah jawaban</button></div>`;
@@ -338,11 +342,13 @@ const segar=i=>{const now=min(i,Date.now()),R=susun(i,now>=0&&now<1800?now:null)
   if(sk.length)m+=` Dilewati: ${sk.join(', ')}.`;
   if($('sum-'+i).textContent!==m)$('sum-'+i).textContent=m};
 // ---------- cek kondisi harian ----------
-const Q=[['badan','Gimana kondisi badan sekarang?',['Segar','Agak capek','Kurang fit','Sakit']],['cuaca','Cuaca di luar gimana?',['Cerah','Gerimis','Hujan deras']],['naik','Kuat naik motor?',['Kuat','Pakai mobil saja']],['siap','Bisa berangkat jam berapa?',['Tepat waktu','Telat 1 jam','Siang saja']]];
+const Q=[['badan','Gimana kondisi badan sekarang?',['Segar','Agak capek','Kurang fit','Sakit']],['cuaca','Cuaca di luar gimana?',['Cerah','Gerimis','Hujan deras']],['naik','Kuat naik motor?',['Kuat','Pakai mobil saja']],['siap','Bisa berangkat jam berapa?',['Tepat waktu','Telat 1 jam','Siang saja']],['tas','Barang besar mau dititip di mana?',['Tidak perlu titip','Penginapan tadi malam','Apartemen Dago','Neo Locker, stasiun','Amanah, stasiun']]];
+const QS=i=>Q.filter(q=>q[0]!=='tas'||i===1);
 // hasil: x = id dilewati, pl = plan, o = pilihan tempat, t = menit mundur, p = pesan
 const saran=(i,a)=>{const b=+a.badan,c=+a.cuaca,m=+a.naik,w=+a.siap,S={x:[],o:{},t:w===1?60:w===2?150:0,p:[]};
   if(i===1){S.pl=b===3?'D':b===0?(c===2||m?'C':w===2?'B':'A'):(c===2||m?'C':'B');if(S.pl!=='A'||w===2)S.t=0;
     S.p.push({A:'Kondisi bagus, jalan sesuai rencana.',B:'Santai dulu pagi ini, naik ke Lembang siang.',C:'Pakai mobil dan langsung istirahat di kabin.',D:'Jangan dipaksakan, istirahat di Bandung dulu.'}[S.pl])}
+  if(i===1){S.tas=+a.tas;if(S.pl==='D')S.p.push('Barang tetap di kamar, tidak perlu dititip.');else if(S.tas)S.p.push(['','Minta izin resepsionis sebelum berangkat.','Telepon apartemen dulu, tanya boleh titip pagi ini.','Telepon Neo Locker dulu: boleh menginap dan buka 31 Desember?','Telepon Amanah dulu: boleh menginap dan buka 31 Desember?'][S.tas]+' Barang berharga dibawa sendiri.')}
   if(i===2){if(b||c===2)S.x.push('c0','cp');if(b||c)S.x.push('cc');if(b>1||c===2)S.x.push('c6');
     if(b>1){S.x.push('c4','c5','c8');S.o.c7=2;S.p.push('Tahun baru di apartemen saja, tidur siang yang cukup. Kabari Braga Permai kalau sudah reservasi.')}
     if(!b&&!c)S.p.push('Siap untuk off-road dan Braga.');if(b===1)S.p.push('Wahana pagi dilewati supaya kuat sampai tengah malam.');if(c===2)S.p.push('Hujan deras: off-road dan jalan kaki dilewati.')}
@@ -359,9 +365,11 @@ const terapkan=(i,S)=>{if(S&&S.pl&&PLAN[S.pl]){mode.p=S.pl;save('trip-bdg-plan',
   const L=D[i].l.map((s,j)=>sid(D[i],j));L.forEach(id=>{if(!done[id]){delete force[id];delete tunda[id]}});
   if(S){S.x.forEach(id=>{if(L.includes(id)&&!done[id])force[id]='skip'});Object.entries(S.o).forEach(([id,n])=>{if(L.includes(id)&&!done[id])pick[id]=n});
     const f=L.find((id,j)=>!done[id]&&force[id]!=='skip');if(S.t&&f)tunda[f]=S.t}
+  if(i===1){delete force.tb;delete force.ta;if(S&&S.tas===0){force.tb=force.ta='skip'}else if(S&&S.tas){pick.tb=pick.ta=S.tas-1;if(S.tas===2)force.ta='skip'}}
+  if(S&&S.t&&S.tas===0){const L2=D[1].l.map((_,j)=>sid(D[1],j)).filter(id=>!done[id]&&force[id]!=='skip');delete tunda.tb;tunda[L2[0]]=S.t}
   save('trip-bdg-atur',force);save('trip-bdg-tunda',tunda);save('trip-bdg-pilih',pick);
-  [...new Set(S&&S.pl?[1,2]:[i])].forEach(k=>{s.children[k].querySelector('ul').innerHTML=daftar(k);$('lead-'+k).textContent=D[k].t;count(k)});gantiPlan()};
-const kotak=i=>{const e=$('cek-'+i);if(!e)return;const a=cek[i]||{},nm=k=>{const q=Q.find(q=>q[0]===k);return q[2][a[k]]};
+  [...new Set(i===1?[1,2]:[i])].forEach(k=>{s.children[k].querySelector('ul').innerHTML=daftar(k);$('lead-'+k).textContent=D[k].t;count(k)});gantiPlan()};
+const kotak=i=>{const e=$('cek-'+i);if(!e)return;const Q=QS(i),a=cek[i]||{};if(a.ok&&Q.some(q=>a[q[0]]==null))delete a.ok;const nm=k=>{const q=Q.find(q=>q[0]===k);return q[2][a[k]]};
   if(a.ok){const S=saran(i,a);e.innerHTML=`<h2>Kondisi hari ini</h2><p>${Q.map(q=>nm(q[0])).join(', ')}.</p><p>${S.p.join(' ')}</p><button class="ub" data-c="ubah">Ubah jawaban</button>`;return}
   const n=Q.findIndex(q=>a[q[0]]==null),lihat=n<0?Q.length:n;
   e.innerHTML=`<h2>Cek kondisi dulu</h2>${Q.slice(0,lihat+1).map(q=>`<p><strong>${q[1]}</strong></p><div class="ch">${q[2].map((o,k)=>`<button data-q="${q[0]}" data-v="${k}" aria-pressed="${a[q[0]]===k}">${o}</button>`).join('')}</div>`).join('')}`+(n<0?(S=>`<p><strong>Saran:</strong> ${S.pl?`Plan ${S.pl}, ${PLAN[S.pl].n.toLowerCase()}. `:''}${S.p.join(' ')}</p><button class="ya" data-c="pakai">Pakai saran ini</button><button class="ub" data-c="tolak">Tetap jadwal semula</button>`)(saran(i,a)):'')};
@@ -396,7 +404,7 @@ s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
   if(k==='telat'){tunda[id]=(tunda[id]||0)+30;force[id]='jadi'}
   if(k==='tidak')tanya[id]='kenapa';
   if(k==='ganti'||k==='ramai'||k==='tutup'||k==='hujan')tanya[id]='ganti';
-  if(k==='capek'||k==='lain'||k==='lewat')force[id]='skip';
+  if(k==='capek'||k==='lain'||k==='lewat'){force[id]='skip';if(id==='tb'){force.ta='skip';count(2)}}
   if(k==='ulang'){delete force[id];delete tunda[id]}
   if(tanya[id]==='ganti'&&li.querySelectorAll('.op button').length<2){delete tanya[id];force[id]='skip'}
   save('trip-bdg-atur',force);save('trip-bdg-tunda',tunda);count(hari(id));return}
@@ -405,7 +413,7 @@ s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
  if(r.f){const id=b.closest('li').querySelector('input').id;if(r.f==='keep'&&force[id]==='skip')delete force[id];else force[id]=r.f;save('trip-bdg-atur',force);count(hari(id));return}
  if(r.alt!=null)r.o=r.alt;
  if(r.g){const o=$('o-'+r.g);o.hidden=!o.hidden;b.setAttribute('aria-expanded',!o.hidden)}
- if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);delete tanya[id];if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];delete force[id];delete datang[id];save('trip-bdg-datang',datang);save('trip-bdg-pilih',pick);save('trip-bdg',done);save('trip-bdg-atur',force)}li.innerHTML=card(i,j);count(i);li.querySelector('[data-g]').focus()}
+ if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);delete tanya[id];if(id==='tb'){pick.ta=+r.o;if(+r.o===1)force.ta='skip';else delete force.ta;save('trip-bdg-atur',force);s.children[2].querySelector('ul').innerHTML=daftar(2);count(2)}if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];delete force[id];delete datang[id];save('trip-bdg-datang',datang);save('trip-bdg-pilih',pick);save('trip-bdg',done);save('trip-bdg-atur',force)}li.innerHTML=card(i,j);count(i);li.querySelector('[data-g]').focus()}
 });
 const n=new Date(Date.now()-4*36e5),i=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,11,29))/864e5);
 go(i>=0&&i<6?i:0,true);
