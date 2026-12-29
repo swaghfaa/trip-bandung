@@ -62,6 +62,11 @@ li.next{box-shadow:0 0 0 3px var(--ac),0 6px 18px #0004}
 li.skip label:first-child{opacity:.55}li.skip label:first-child b{text-decoration:line-through}
 time s{opacity:.6;font-weight:400;margin-right:6px}
 .sum{margin:0 0 6px;font-size:15px}.sum:empty{display:none}
+.st .ch,.ch{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.st .ch button,.ch button{min-height:44px;padding:0 14px;border:2px solid transparent;border-radius:12px;background:var(--card);color:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+.ch button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.cek h2{font-size:21px;margin:0}.cek p{margin:10px 0 0}.cek .ya{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;margin:12px 14px 0 0;border:0;border-radius:99px;background:var(--ac);color:var(--on);font-weight:700;cursor:pointer}
+.cek .ub{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;font-weight:700;cursor:pointer}
 .pl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 8px}
 .pl button{min-height:48px;border:2px solid transparent;border-radius:12px;background:var(--card);font-weight:700;font-size:18px;cursor:pointer}
 .pl button[aria-pressed=true]{background:var(--ac);color:var(--on)}
@@ -253,7 +258,7 @@ return `<label><input type="checkbox" id="${id}" ${done[id]?'checked':''}><span>
 const daftar=i=>D[i].l.map((_,j)=>`<li data-s="${i},${j}">${card(i,j)}</li>`).join('');
 const gantiPlan=()=>{const k=PLAN[mode.p]?mode.p:'A';s.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===k));s.querySelectorAll('.plt').forEach(e=>e.innerHTML=`<strong>Plan ${k}: ${PLAN[k].n}.</strong> ${PLAN[k].s}`)};
 nav.innerHTML=D.map((d,i)=>`<button data-i="${i}">${d.tab}</button>`).join('');
-s.innerHTML=D.map((d,i)=>{const [bg,ink,cd,ac,on,tt]=d.c.split(',');return `<section aria-label="${d.tab}" style="--bg:${bg};--ink:${ink};--card:${cd};--ac:${ac};--on:${on};--tt:${tt}">${pics[i]}<div class="sc"><div class="top"><div class="tt"><h1>${d.h}</h1><p class="lead" id="lead-${i}">${d.t}</p></div></div><div class="in"><div class="box"><div class="prog"><span id="num-${i}"></span><span class="bar"><i id="fill-${i}"></i></span><button data-r="${i}">Ulangi</button></div><p class="sum" id="sum-${i}" aria-live="polite"></p></div>${i===1||i===2?`<div class="box"><div class="pl" role="group" aria-label="Pilih plan">${Object.keys(PLAN).map(k=>`<button data-p="${k}">${k}</button>`).join('')}</div><p class="plt"></p></div>`:''}<ul>${daftar(i)}</ul>${d.tip?`<div class="box"><h2>${d.tip[0]}</h2><p>${d.tip[1]}</p></div>`:''}</div></div></section>`}).join('');
+s.innerHTML=D.map((d,i)=>{const [bg,ink,cd,ac,on,tt]=d.c.split(',');return `<section aria-label="${d.tab}" style="--bg:${bg};--ink:${ink};--card:${cd};--ac:${ac};--on:${on};--tt:${tt}">${pics[i]}<div class="sc"><div class="top"><div class="tt"><h1>${d.h}</h1><p class="lead" id="lead-${i}">${d.t}</p></div></div><div class="in"><div class="box"><div class="prog"><span id="num-${i}"></span><span class="bar"><i id="fill-${i}"></i></span><button data-r="${i}">Ulangi</button></div><p class="sum" id="sum-${i}" aria-live="polite"></p></div>${i>0&&i<6?`<div class="box cek" id="cek-${i}"></div>`:''}${i===1||i===2?`<div class="box"><div class="pl" role="group" aria-label="Pilih plan">${Object.keys(PLAN).map(k=>`<button data-p="${k}">${k}</button>`).join('')}</div><p class="plt"></p></div>`:''}<ul>${daftar(i)}</ul>${d.tip?`<div class="box"><h2>${d.tip[0]}</h2><p>${d.tip[1]}</p></div>`:''}</div></div></section>`}).join('');
 // ---------- jadwal menyesuaikan ----------
 // id: [menit perjalanan ke sini, menit minimum di sini, sifat]
 // l boleh dilewati, d dicentang saat berangkat, f jam tetap, angka = paling lambat (menit sejak 00.00)
@@ -266,7 +271,7 @@ fc:[10,40,'l'],f0b:[20,30,'l'],f1:[20,45],f2:[20,20],fg:[10,10],f3:[10,10],f4:[0
 cp:[5,40,'l'],B1:[10,120],B4:[60,45],B7:[10,60,1170],C1:[0,45],C2:[0,60,'d'],C3:[5,45],C4:[15,30],C5:[10,60,1170],C6:[0,50,'d',690],C7:[10,50],C8:[30,10],
 D1:[0,10],D2:[0,10],D3:[10,60],D4:[15,40],D5:[15,45,'l'],D6:[0,30],D7:[0,45],D8:[15,45],
 E1:[0,15],E2:[0,10],E3:[0,10],E4:[15,20],E5:[0,40,'d'],E6:[0,0],E7:[0,0]};
-const force=load('trip-bdg-atur'),datang=load('trip-bdg-datang');
+const force=load('trip-bdg-atur'),datang=load('trip-bdg-datang'),tunda=load('trip-bdg-tunda'),cek=load('trip-bdg-cek'),tanya={};
 const base=i=>+new Date(2026,11,29+i),min=(i,ts)=>Math.floor((ts-base(i))/6e4);
 const jam=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')};
 const up=m=>Math.ceil(m/5)*5,lama=m=>m<60?m+' menit':(m/60|0)+' jam'+(m%60?' '+m%60+' menit':'');
@@ -284,6 +289,7 @@ const susun=(i,now)=>{
   for(let guard=0;guard<20;guard++){
     let t=di>=0?Math.max(L[di].tiba+L[di].st,now||0):jalan?L[last].at+(L[last].d?L[last].st:0):null,first=true,bad=null,lompat=0;
     for(let j=last+1;j<L.length;j++){const x=L[j];x.warn='';if(x.done)continue;if(x.skip){lompat=Math.max(lompat,W[x.id][0]);continue}x.tr=Math.max(W[x.id][0],lompat);lompat=0;
+      if(tunda[x.id])t=Math.max(t==null?-1e9:t,x.p+tunda[x.id]-x.tr);
       x.e=t==null?x.p:x.f?Math.max(x.p,up(t+x.tr)):Math.max(x.p,up(t+x.tr));x.siap=t==null?null:t+x.tr;
       if(t!=null){
         const telat=x.e+x.st>x.close&&x.e>x.p,lewat=x.e>x.max||(x.f&&x.e>x.p);
@@ -297,7 +303,7 @@ const susun=(i,now)=>{
       } first=false}
     if(!bad)break;bad[0].skip=bad[1];
   }
-  return {L,last,jalan,di};
+  return {L,last,di,jalan:jalan||L.some(x=>tunda[x.id]&&!x.done&&!x.skip)};
 };
 const segar=i=>{const now=min(i,Date.now()),R=susun(i,now>=0&&now<1800?now:null);if(!R)return;
   const {L,last,jalan,di}=R,sec=s.children[i],nx=L.findIndex((x,j)=>j>last&&!x.done&&!x.skip);
@@ -318,15 +324,49 @@ const segar=i=>{const now=min(i,Date.now()),R=susun(i,now>=0&&now<1800?now:null)
     else if(jalan&&j>last){const batas=x.close-x.st-x.tr;
       if(j===nx){const b=x.e-x.tr;h=`<p><strong>Berikutnya.</strong> ${x.tr?`Berangkat sekitar ${jam(b)}, tiba ${jam(x.e)}.`:`Mulai ${jam(x.e)}.`}${batas<1700&&batas>=b&&!x.warn?` Paling lambat berangkat ${jam(batas)}, tutup ${jam(x.close)}.`:''}</p>`}
       if(x.warn)h+=`<p>${x.warn}</p>`;
-      if(sampai||x.warn&&ganti||j===nx&&x.l)h+=`<div>${sampai}${x.warn?ganti:''}${j===nx&&x.l?'<button data-f="skip">Lewati</button>':''}</div>`}
+      if(sampai||x.warn&&ganti)h+=`<div>${sampai}${x.warn?ganti:''}</div>`}
     else if(!jalan&&!x.done&&sampai)h=`<div>${sampai}</div>`;
+    if(j===nx&&di<0&&!x.done){
+      const c=(k,n)=>`<button data-j="${k}">${n}</button>`,sini=x.o[3]&&!x.d;
+      if(tanya[x.id]==='kenapa')h+=`<p><strong>Kenapa tidak jadi?</strong></p><div class="ch">${c('capek','Capek')}${c('ramai','Terlalu ramai')}${c('tutup','Tutup')}${c('hujan','Hujan')}${c('lain','Tidak tertarik')}${c('batal','Kembali')}</div>`;
+      else if(tanya[x.id]==='ganti')h+=`<p><strong>Mau ganti ke mana?</strong></p><div class="ch">${x.s[1].map((o,n)=>n===(pick[x.id]|0)?'':`<button data-alt="${n}">${o[0]}</button>`).join('')}${c('lewat','Lewati saja')}${c('batal','Kembali')}</div>`;
+      else if(force[x.id]==='jadi')h+=`<p>Jawabanmu: jadi.${tunda[x.id]?` Mundur ${lama(tunda[x.id])}.`:''}</p><div><button data-j="ulang">Ubah jawaban</button></div>`;
+      else h+=`<p><strong>${x.d?'Siap berangkat?':sini?'Jadi ke sini?':'Jadi dilakukan?'}</strong></p><div class="ch">${c('jadi',x.d?'Siap':'Jadi')}${x.f?'':c('telat','Telat 30 menit')}${x.s[1].length>1?c('ganti','Ganti tempat'):''}${c('tidak','Tidak jadi')}</div>`}
     if(st.innerHTML!==h&&st.dataset.h!==h){st.innerHTML=h;st.dataset.h=h}});
   const sk=L.filter(x=>x.skip&&x.skip!=='manual').map(x=>x.o[0]),x=L[nx];let m='';const kini=di>=0?L[di].o[0]:'';
   if(jalan&&x){const g=x.e-x.p,c=x.p-x.siap;m=(kini?`Sedang di ${kini}. `:'')+(g>0?`Mundur ${lama(g)}, jadwal berikutnya sudah digeser.`:c>=10&&!sk.length&&!kini?`Lebih cepat ${lama(c)}. Santai saja, jadwal tetap.`:'Sesuai jadwal.')}else if(kini)m=`Sedang di ${kini}.`;
   if(sk.length)m+=` Dilewati: ${sk.join(', ')}.`;
   if($('sum-'+i).textContent!==m)$('sum-'+i).textContent=m};
+// ---------- cek kondisi harian ----------
+const Q=[['badan','Gimana kondisi badan sekarang?',['Segar','Agak capek','Kurang fit','Sakit']],['cuaca','Cuaca di luar gimana?',['Cerah','Gerimis','Hujan deras']],['naik','Kuat naik motor?',['Kuat','Pakai mobil saja']],['siap','Bisa berangkat jam berapa?',['Tepat waktu','Telat 1 jam','Siang saja']]];
+// hasil: x = id dilewati, pl = plan, o = pilihan tempat, t = menit mundur, p = pesan
+const saran=(i,a)=>{const b=+a.badan,c=+a.cuaca,m=+a.naik,w=+a.siap,S={x:[],o:{},t:w===1?60:w===2?150:0,p:[]};
+  if(i===1){S.pl=b===3?'D':b===0?(c===2||m?'C':w===2?'B':'A'):(c===2||m?'C':'B');if(S.pl!=='A'||w===2)S.t=0;
+    S.p.push({A:'Kondisi bagus, jalan sesuai rencana.',B:'Santai dulu pagi ini, naik ke Lembang siang.',C:'Pakai mobil dan langsung istirahat di kabin.',D:'Jangan dipaksakan, istirahat di Bandung dulu.'}[S.pl])}
+  if(i===2){if(b||c===2)S.x.push('c0','cp');if(b||c)S.x.push('cc');if(b>1||c===2)S.x.push('c6');
+    if(b>1){S.x.push('c4','c5','c8');S.o.c7=2;S.p.push('Tahun baru di apartemen saja, tidur siang yang cukup. Kabari Braga Permai kalau sudah reservasi.')}
+    if(!b&&!c)S.p.push('Siap untuk off-road dan Braga.');if(b===1)S.p.push('Wahana pagi dilewati supaya kuat sampai tengah malam.');if(c===2)S.p.push('Hujan deras: off-road dan jalan kaki dilewati.')}
+  if(i===3){if(b>1||c===2)S.x.push('d3');if(b||c===2)S.x.push('dk');if(b===3){S.x.push('d0','dm','db','dl');S.p.push('Hari ini istirahat. Kabari mamang untuk ganti hari.')}
+    else{if(c)S.o.dl=1;S.p.push(b===2?'Cukup ke rumah mamang dan makan malam ringan.':b===1?'Kafe malam dilewati supaya bisa tidur awal.':'Jalan sesuai rencana.');if(c)S.p.push('Jajan malam pindah ke Sudirman Street, ada area dalam ruangan.')}}
+  if(i===4){if(b||c||m){S.x.push('e0','e1','e2','e3');S.t=0;S.p.push('Pangalengan sekitar 5 jam pulang-pergi naik motor, jadi dilewati. Istirahat siang, belanja sore.')}else S.p.push('Kondisi pas untuk Pangalengan. Berhenti kalau mengantuk.');
+    if(b===3){S.x.push('ep','ei');S.p.push('Cukup beli koper, atau pesan antar lewat ojol.')}}
+  if(i===5){if(b>1||c===2||w===2)S.x.push('fc');if(b===3||w===2)S.x.push('f0b');if(w===2)S.t=0;S.p.push(c===2?'Hujan deras: berangkat ke Pasteur 30 menit lebih awal.':'Yang penting tiba di pool travel 14.15.')}
+  if(m&&i!==1&&i!==4)S.p.push('Pesan mobil online untuk semua perjalanan.');
+  if(c===1&&!m)S.p.push('Pakai jas hujan, jalan pelan.');
+  if(b>1)S.p.push(b===3?'Periksa ke dokter. Kalau sesak, sulit menelan, atau sangat lemas, langsung ke IGD.':'Banyak minum, makan yang hangat, dan yang kurang fit jangan menyetir. Periksa kalau belum membaik.');
+  return S};
+const terapkan=(i,S)=>{if(S&&S.pl&&PLAN[S.pl]){mode.p=S.pl;save('trip-bdg-plan',mode);pakai()}
+  const L=D[i].l.map((s,j)=>sid(D[i],j));L.forEach(id=>{if(!done[id]){delete force[id];delete tunda[id]}});
+  if(S){S.x.forEach(id=>{if(L.includes(id)&&!done[id])force[id]='skip'});Object.entries(S.o).forEach(([id,n])=>{if(L.includes(id)&&!done[id])pick[id]=n});
+    const f=L.find((id,j)=>!done[id]&&force[id]!=='skip');if(S.t&&f)tunda[f]=S.t}
+  save('trip-bdg-atur',force);save('trip-bdg-tunda',tunda);save('trip-bdg-pilih',pick);
+  [...new Set(S&&S.pl?[1,2]:[i])].forEach(k=>{s.children[k].querySelector('ul').innerHTML=daftar(k);$('lead-'+k).textContent=D[k].t;count(k)});gantiPlan()};
+const kotak=i=>{const e=$('cek-'+i);if(!e)return;const a=cek[i]||{},nm=k=>{const q=Q.find(q=>q[0]===k);return q[2][a[k]]};
+  if(a.ok){const S=saran(i,a);e.innerHTML=`<h2>Kondisi hari ini</h2><p>${Q.map(q=>nm(q[0])).join(', ')}.</p><p>${S.p.join(' ')}</p><button class="ub" data-c="ubah">Ubah jawaban</button>`;return}
+  const n=Q.findIndex(q=>a[q[0]]==null),lihat=n<0?Q.length:n;
+  e.innerHTML=`<h2>Cek kondisi dulu</h2>${Q.slice(0,lihat+1).map(q=>`<p><strong>${q[1]}</strong></p><div class="ch">${q[2].map((o,k)=>`<button data-q="${q[0]}" data-v="${k}" aria-pressed="${a[q[0]]===k}">${o}</button>`).join('')}</div>`).join('')}`+(n<0?(S=>`<p><strong>Saran:</strong> ${S.pl?`Plan ${S.pl}, ${PLAN[S.pl].n.toLowerCase()}. `:''}${S.p.join(' ')}</p><button class="ya" data-c="pakai">Pakai saran ini</button><button class="ub" data-c="tolak">Tetap jadwal semula</button>`)(saran(i,a)):'')};
 const count=i=>{const d=D[i],n=d.l.filter((_,j)=>done[sid(d,j)]).length;$('num-'+i).textContent=n+' dari '+d.l.length+' selesai';$('fill-'+i).style.width=n/d.l.length*100+'%';segar(i)};
-D.forEach((_,i)=>count(i));gantiPlan();
+D.forEach((_,i)=>{count(i);kotak(i)});gantiPlan();
 let cur=-1;
 const mark=i=>{if(i===cur)return;cur=i;[...nav.children].forEach((b,j)=>b.setAttribute('aria-current',j===i));const b=nav.children[i];nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});$('p').disabled=!i;$('n').disabled=i===D.length-1;[...s.children].forEach((x,j)=>{x.inert=j!==i;x.classList.toggle('on',j===i)})};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -344,13 +384,28 @@ s.addEventListener('change',e=>{let id=e.target.id;
   q.setHours(h,n,0,0);K[0][id]=+q;save(K[1],K[0]);e.target.blur();count(i);return}
  if(e.target.checked)done[id]=Date.now();else delete done[id];save('trip-bdg',done);count(hari(id))});
 s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset;
- if(r.r!=null){D[r.r].l.forEach((_,j)=>{const id=sid(D[r.r],j);delete done[id];delete force[id];delete datang[id];$(id).checked=false});save('trip-bdg-datang',datang);save('trip-bdg',done);save('trip-bdg-atur',force);count(+r.r)}
+ if(r.r!=null){D[r.r].l.forEach((_,j)=>{const id=sid(D[r.r],j);delete done[id];delete force[id];delete datang[id];delete tunda[id];delete tanya[id];$(id).checked=false});save('trip-bdg-datang',datang);save('trip-bdg',done);save('trip-bdg-atur',force);save('trip-bdg-tunda',tunda);count(+r.r)}
+ if(r.q||r.c){const i=+b.closest('.cek').id.slice(4),a=cek[i]=cek[i]||{};
+  if(r.q)a[r.q]=+r.v;
+  if(r.c==='pakai'){a.ok=1;terapkan(i,saran(i,a))}
+  if(r.c==='tolak'){delete cek[i]}
+  if(r.c==='ubah'){delete a.ok;Q.forEach(q=>delete a[q[0]]);terapkan(i,null)}
+  save('trip-bdg-cek',cek);kotak(i);return}
+ if(r.j){const li=b.closest('li'),id=li.querySelector('input').id,k=r.j;delete tanya[id];
+  if(k==='jadi')force[id]='jadi';
+  if(k==='telat'){tunda[id]=(tunda[id]||0)+30;force[id]='jadi'}
+  if(k==='tidak')tanya[id]='kenapa';
+  if(k==='ganti'||k==='ramai'||k==='tutup'||k==='hujan')tanya[id]='ganti';
+  if(k==='capek'||k==='lain'||k==='lewat')force[id]='skip';
+  if(k==='ulang'){delete force[id];delete tunda[id]}
+  if(tanya[id]==='ganti'&&li.querySelectorAll('.op button').length<2){delete tanya[id];force[id]='skip'}
+  save('trip-bdg-atur',force);save('trip-bdg-tunda',tunda);count(hari(id));return}
  if(r.p){mode.p=r.p;save('trip-bdg-plan',mode);pakai();[1,2].forEach(i=>{s.children[i].querySelector('ul').innerHTML=daftar(i);$('lead-'+i).textContent=D[i].t;count(i)});gantiPlan();return}
- if(r.d){const id=b.closest('li').querySelector('input').id;if(r.d==='1'){datang[id]=Date.now();delete force[id]}else delete datang[id];save('trip-bdg-datang',datang);count(hari(id));return}
+ if(r.d){const id=b.closest('li').querySelector('input').id;if(r.d==='1'){datang[id]=Date.now();delete force[id];delete tanya[id]}else delete datang[id];save('trip-bdg-datang',datang);count(hari(id));return}
  if(r.f){const id=b.closest('li').querySelector('input').id;if(r.f==='keep'&&force[id]==='skip')delete force[id];else force[id]=r.f;save('trip-bdg-atur',force);count(hari(id));return}
  if(r.alt!=null)r.o=r.alt;
  if(r.g){const o=$('o-'+r.g);o.hidden=!o.hidden;b.setAttribute('aria-expanded',!o.hidden)}
- if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];delete force[id];delete datang[id];save('trip-bdg-datang',datang);save('trip-bdg-pilih',pick);save('trip-bdg',done);save('trip-bdg-atur',force)}li.innerHTML=card(i,j);count(i);li.querySelector('[data-g]').focus()}
+ if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);delete tanya[id];if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];delete force[id];delete datang[id];save('trip-bdg-datang',datang);save('trip-bdg-pilih',pick);save('trip-bdg',done);save('trip-bdg-atur',force)}li.innerHTML=card(i,j);count(i);li.querySelector('[data-g]').focus()}
 });
 const n=new Date(Date.now()-4*36e5),i=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,11,29))/864e5);
 go(i>=0&&i<6?i:0,true);
