@@ -54,7 +54,7 @@ li:has(input:checked) label :is(p,small){opacity:.65}
 .go .m{background:var(--ac);color:var(--on);box-shadow:none}
 .go .t{box-shadow:none;padding:0 6px;text-decoration:underline}
 .st{margin:10px 0 0 40px;font-size:15px;line-height:1.4}.st:empty{display:none}
-.st p{margin:0}.st div{display:flex;flex-wrap:wrap;gap:4px 14px}
+.st p{margin:4px 0 0}.st div{display:flex;flex-wrap:wrap;gap:4px 14px}
 .st button{min-height:44px;border:0;padding:0;background:none;text-decoration:underline;font-weight:700;cursor:pointer;text-align:left}
 .st label{display:flex;grid-template-columns:none;align-items:center;gap:8px;font-weight:700}
 .st input{width:auto;height:44px;margin:0;padding:0 10px;font:700 16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);display:block;border-width:2px}
@@ -234,7 +234,7 @@ c0:[5,75],c1:[10,40,690],c2:[25,50],c3:[45,20],c4:[0,30,'d'],c5:[0,60,'f'],c6:[5
 d0:[10,40,'l'],d1:[10,60,'f'],d2:[20,50],d3:[20,75,'l'],dm:[25,60],d4:[25,50],dg:[10,10],d5:[10,0,1350],
 e0:[0,150,'d'],e1:[0,120],e2:[35,45],e3:[0,160,'d',915],ep:[20,45],ek:[15,30],e4:[20,45],
 fc:[10,40,'l'],f0b:[20,30,'l'],f1:[20,45],f2:[20,20],fg:[10,10],f3:[10,10],f4:[0,35,'d',840],f5:[0,10,880],f6:[0,0,'f']};
-const force=load('trip-bdg-atur');
+const force=load('trip-bdg-atur'),datang=load('trip-bdg-datang');
 const base=i=>+new Date(2026,11,29+i),min=(i,ts)=>Math.floor((ts-base(i))/6e4);
 const jam=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')};
 const up=m=>Math.ceil(m/5)*5,lama=m=>m<60?m+' menit':(m/60|0)+' jam'+(m%60?' '+m%60+' menit':'');
@@ -245,9 +245,12 @@ const susun=(i,now)=>{
     return {id,j,p,tr:w[0],st:w[1],l:w.includes('l'),d:w.includes('d'),f:w.includes('f'),max:w.slice(2).find(x=>typeof x==='number')||Infinity,close:tutup(o),o,s,done:done[id]}});
   let last=-1;L.forEach((x,j)=>{if(x.done>1){x.at=min(i,x.done);if(x.at>=0&&x.at<1800)last=j}});
   L.forEach((x,j)=>{x.skip=j>last&&!x.done&&force[x.id]==='skip'?'manual':0});
+  // sedang di suatu tempat: sudah sampai, belum dicentang
+  let di=-1;L.forEach((x,j)=>{if(j>last&&!x.done&&datang[x.id]){x.tiba=min(i,datang[x.id]);if(x.tiba>=0&&x.tiba<1800)di=j}});
+  if(di>=0){last=di;L[di].skip=0;L[di].warn=''}
   const jalan=last>=0;
   for(let guard=0;guard<20;guard++){
-    let t=jalan?L[last].at+(L[last].d?L[last].st:0):null,first=true,bad=null,lompat=0;
+    let t=di>=0?Math.max(L[di].tiba+L[di].st,now||0):jalan?L[last].at+(L[last].d?L[last].st:0):null,first=true,bad=null,lompat=0;
     for(let j=last+1;j<L.length;j++){const x=L[j];x.warn='';if(x.done)continue;if(x.skip){lompat=Math.max(lompat,W[x.id][0]);continue}x.tr=Math.max(W[x.id][0],lompat);lompat=0;
       x.e=t==null?x.p:x.f?Math.max(x.p,up(t+x.tr)):Math.max(x.p,up(t+x.tr));x.siap=t==null?null:t+x.tr;
       if(t!=null){
@@ -262,24 +265,32 @@ const susun=(i,now)=>{
       } first=false}
     if(!bad)break;bad[0].skip=bad[1];
   }
-  return {L,last,jalan};
+  return {L,last,jalan,di};
 };
 const segar=i=>{const now=min(i,Date.now()),R=susun(i,now>=0&&now<1800?now:null);if(!R)return;
-  const {L,last,jalan}=R,sec=s.children[i],nx=L.findIndex((x,j)=>j>last&&!x.done&&!x.skip);
+  const {L,last,jalan,di}=R,sec=s.children[i],nx=L.findIndex((x,j)=>j>last&&!x.done&&!x.skip);
   L.forEach((x,j)=>{const li=sec.querySelectorAll('li')[j],T=li.querySelector('time'),st=li.querySelector('.st'),geser=jalan&&j>last&&!x.done&&!x.skip&&x.e!==x.p;
     T.innerHTML=geser?`<s>${jam(x.p)}</s>${jam(x.e)}`:jam(x.p);
-    li.classList.toggle('next',jalan&&j===nx);li.classList.toggle('skip',!!x.skip);
+    li.classList.toggle('next',di>=0?j===di:jalan&&j===nx);li.classList.toggle('skip',!!x.skip);
+    const kolom=(p,ts,n)=>{const q=new Date(ts);return `<label>${n} <input type="time" id="${p}-${x.id}" value="${String(q.getHours()).padStart(2,'0')}:${String(q.getMinutes()).padStart(2,'0')}"></label>`};
+    if(st.contains(document.activeElement)&&document.activeElement.type==='time')return;
+    const sampai=x.d||!x.st||!(now>=0&&now<1800)?'':'<button data-d="1">Sudah sampai</button>';
     let h='';
     const alt=x.s[1].findIndex((o,n)=>{const e=x.e||x.p;return n!==(pick[x.id]|0)&&o[2]&&e+x.st<=tutup(o)}),ganti=alt>=0?`<button data-alt="${alt}">Ganti ke ${x.s[1][alt][0]}</button>`:'';
-    if(x.done>1){if(st.contains(document.activeElement))return;const q=new Date(x.done);h=`<label>${x.d?'Berangkat':'Selesai'} <input type="time" id="t-${x.id}" value="${String(q.getHours()).padStart(2,'0')}:${String(q.getMinutes()).padStart(2,'0')}"></label>`}
-    else if(x.skip)h=`<p>Dilewati${x.skip==='manual'?'.':', '+x.skip+'.'}</p><div><button data-f="keep">Tetap ke sini</button>${/^tutup/.test(x.skip)?ganti:''}</div>`;
+    if(x.done>1)h=(datang[x.id]?kolom('d',datang[x.id],'Datang'):'')+kolom('t',x.done,x.d?'Berangkat':'Selesai')+(datang[x.id]&&x.done>datang[x.id]?`<p>${lama(Math.max(1,Math.round((x.done-datang[x.id])/6e4)))} di sini.</p>`:'');
+    else if(j===di){const y=L[nx],cukup=x.tiba+x.st;let ideal=Math.min(y?y.p-y.tr:Infinity,x.close),batas=Math.min(y?Math.min(y.f?y.p:y.max,y.close-y.st)-y.tr:Infinity,x.close);
+      h=kolom('d',datang[x.id],'Datang');
+      if(ideal<1800){ideal=Math.max(ideal,cukup);h+=`<p><strong>Selesai sekitar ${jam(ideal)}.</strong>${batas<1800&&batas>ideal?` Paling lambat ${jam(batas)}${y&&batas<x.close?', supaya sempat lanjut ke '+y.o[0].replace('Pulang ke ',''):', karena tutup'}.`:''}${now>ideal?' Waktunya bersiap.':''}</p>`}
+      h+='<p>Centang kalau sudah selesai.</p><div><button data-d="0">Batal sampai</button></div>'}
+    else if(x.skip)h=`<p>Dilewati${x.skip==='manual'?'.':', '+x.skip+'.'}</p><div>${sampai}<button data-f="keep">Tetap ke sini</button>${/^tutup/.test(x.skip)?ganti:''}</div>`;
     else if(jalan&&j>last){const batas=x.close-x.st-x.tr;
       if(j===nx){const b=x.e-x.tr;h=`<p><strong>Berikutnya.</strong> ${x.tr?`Berangkat sekitar ${jam(b)}, tiba ${jam(x.e)}.`:`Mulai ${jam(x.e)}.`}${batas<1700&&batas>=b&&!x.warn?` Paling lambat berangkat ${jam(batas)}, tutup ${jam(x.close)}.`:''}</p>`}
       if(x.warn)h+=`<p>${x.warn}</p>`;
-      if(x.warn&&ganti||j===nx&&x.l)h+=`<div>${x.warn?ganti:''}${j===nx&&x.l?'<button data-f="skip">Lewati</button>':''}</div>`}
+      if(sampai||x.warn&&ganti||j===nx&&x.l)h+=`<div>${sampai}${x.warn?ganti:''}${j===nx&&x.l?'<button data-f="skip">Lewati</button>':''}</div>`}
+    else if(!jalan&&!x.done&&sampai)h=`<div>${sampai}</div>`;
     if(st.innerHTML!==h&&st.dataset.h!==h){st.innerHTML=h;st.dataset.h=h}});
-  const sk=L.filter(x=>x.skip&&x.skip!=='manual').map(x=>x.o[0]),x=L[nx];let m='';
-  if(jalan&&x){const g=x.e-x.p,c=x.p-x.siap;m=g>0?`Mundur ${lama(g)}, jadwal berikutnya sudah digeser.`:c>=10&&!sk.length?`Lebih cepat ${lama(c)}. Santai saja, jadwal tetap.`:'Sesuai jadwal.'}
+  const sk=L.filter(x=>x.skip&&x.skip!=='manual').map(x=>x.o[0]),x=L[nx];let m='';const kini=di>=0?L[di].o[0]:'';
+  if(jalan&&x){const g=x.e-x.p,c=x.p-x.siap;m=(kini?`Sedang di ${kini}. `:'')+(g>0?`Mundur ${lama(g)}, jadwal berikutnya sudah digeser.`:c>=10&&!sk.length&&!kini?`Lebih cepat ${lama(c)}. Santai saja, jadwal tetap.`:'Sesuai jadwal.')}else if(kini)m=`Sedang di ${kini}.`;
   if(sk.length)m+=` Dilewati: ${sk.join(', ')}.`;
   if($('sum-'+i).textContent!==m)$('sum-'+i).textContent=m};
 const count=i=>{const d=D[i],n=d.l.filter((_,j)=>done[sid(d,j)]).length;$('num-'+i).textContent=n+' dari '+d.l.length+' selesai';$('fill-'+i).style.width=n/d.l.length*100+'%';segar(i)};
@@ -295,17 +306,18 @@ addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='Arr
 addEventListener('resize',()=>go(cur,true));
 const hari=id=>D.findIndex(d=>d.l.some((_,j)=>sid(d,j)===id));
 s.addEventListener('change',e=>{let id=e.target.id;
- if(e.target.type==='time'){id=id.slice(2);if(!e.target.value)return;const i=hari(id),[h,n]=e.target.value.split(':').map(Number),q=new Date(done[id]);
+ if(e.target.type==='time'){const K=id[0]==='d'?[datang,'trip-bdg-datang']:[done,'trip-bdg'];id=id.slice(2);if(!e.target.value)return;const i=hari(id),[h,n]=e.target.value.split(':').map(Number),q=new Date(K[0][id]);
   // jam dini hari sesudah malam dihitung hari berikutnya
-  const lama0=min(i,done[id]),di=lama0>=0&&lama0<1800;if(di){q.setTime(base(i));if(h<4&&lama0>=1080)q.setDate(q.getDate()+1)}
-  q.setHours(h,n,0,0);done[id]=+q;save('trip-bdg',done);e.target.blur();count(i);return}
+  const lama0=min(i,K[0][id]),di=lama0>=0&&lama0<1800;if(di){q.setTime(base(i));if(h<4&&lama0>=1080)q.setDate(q.getDate()+1)}
+  q.setHours(h,n,0,0);K[0][id]=+q;save(K[1],K[0]);e.target.blur();count(i);return}
  if(e.target.checked)done[id]=Date.now();else delete done[id];save('trip-bdg',done);count(hari(id))});
 s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset;
- if(r.r!=null){D[r.r].l.forEach((_,j)=>{const id=sid(D[r.r],j);delete done[id];delete force[id];$(id).checked=false});save('trip-bdg',done);save('trip-bdg-atur',force);count(+r.r)}
+ if(r.r!=null){D[r.r].l.forEach((_,j)=>{const id=sid(D[r.r],j);delete done[id];delete force[id];delete datang[id];$(id).checked=false});save('trip-bdg-datang',datang);save('trip-bdg',done);save('trip-bdg-atur',force);count(+r.r)}
+ if(r.d){const id=b.closest('li').querySelector('input').id;if(r.d==='1'){datang[id]=Date.now();delete force[id]}else delete datang[id];save('trip-bdg-datang',datang);count(hari(id));return}
  if(r.f){const id=b.closest('li').querySelector('input').id;if(r.f==='keep'&&force[id]==='skip')delete force[id];else force[id]=r.f;save('trip-bdg-atur',force);count(hari(id));return}
  if(r.alt!=null)r.o=r.alt;
  if(r.g){const o=$('o-'+r.g);o.hidden=!o.hidden;b.setAttribute('aria-expanded',!o.hidden)}
- if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];delete force[id];save('trip-bdg-pilih',pick);save('trip-bdg',done);save('trip-bdg-atur',force)}li.innerHTML=card(i,j);count(i);li.querySelector('[data-g]').focus()}
+ if(r.o!=null){const li=b.closest('li'),[i,j]=li.dataset.s.split(',').map(Number),id=sid(D[i],j);if((pick[id]|0)!==+r.o){pick[id]=+r.o;delete done[id];delete force[id];delete datang[id];save('trip-bdg-datang',datang);save('trip-bdg-pilih',pick);save('trip-bdg',done);save('trip-bdg-atur',force)}li.innerHTML=card(i,j);count(i);li.querySelector('[data-g]').focus()}
 });
 const n=new Date(Date.now()-4*36e5),i=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,11,29))/864e5);
 go(i>=0&&i<6?i:0,true);
