@@ -237,8 +237,9 @@ const sam=['Buka 06.30–11.30','Sarapan Pagi Sambara Bandung','ChIJAzhyKADnaC4R
 const sarapan=w=>[w,[['Sarapan Pagi Sambara','Soto iga, bubur, dan lontong cap go meh. Hangat dan banyak pilihan.',...sam],['Yellow Rice Shack Mr. Wito','Nasi kuning murah, sambalnya minta dipisah. Paling cepat.',...yel],['Warung Taru','Nasi kuning dan roti bakar dengan pemandangan hijau. Baru buka 07.30.',...tar]],'sr'];
 const pagiKabin=w=>[w,[['Sarapan di kabin','Roti, mi cup, dan minuman hangat dari Indomaret.'],['Pesan sarapan Bobocabin','Tanya di lobi semalam sebelumnya.',...bobo],['Limasegi Dipinus','Sarapan hangat, tapi baru buka 08.00.',...B0.find(s=>s[2]==='bc')[1][0].slice(2)]],'sk'];
 const borma=['11.45',[['Borma Toserba Lembang','Sandal, baju tidur, dan bahan BBQ di satu tempat, harganya murah. Bahan dingin diambil paling akhir.','Buka 08.00–21.00','Borma Toserba Lembang','ChIJQ8A0UxvhaC4RhzzEITFaXeo','022-2788416'],['Ria Busana Lembang','Khusus pakaian, harga murah.','Buka 08.30–21.00','Ria Busana Lembang','ChIJp9NjoQLhaC4Rib2tUYsRSmQ','022-82782424'],['Pasar Panorama Lembang','Paling murah, tapi tempatnya pasar biasa.','','Pasar Panorama Lembang']],'bo'];
+const ringan=['13.00',[['Mie Kocok Rajana Tulang','Kuah ringan, kikil empuk, porsi besar. Sekitar 300 meter dari Borma.','','Mie Kocok Rajana Tulang Khas Lembang','ChIJexkiDFnhaC4R4AbdJZ4x3R4'],['Mie Kocok 168','Depan Masjid Besar Lembang. Ada bubur juga, sekitar Rp20.000.','Buka 05.00–21.00','Mie Kocok 168 Lembang','ChIJrxByihXhaC4RzleegxppFAU','0811-2190-095'],['Batagor Kuah Wa Ani','Batagor kuah murah, tapi berbalik ke arah Bandung.','Buka 07.30–18.00','Batagor Kuah Wa Ani Lembang','ChIJJU8WdbnhaC4RGJ7Si0zcjgw'],B0[4][1][0]],'bk'];
 const PLAN={
-A:{n:'Sesuai rencana',s:'Berangkat pagi, semua wahana jalan.',b:[sarapan('07.10'),titip('08.00'),['08.20',B0[0][1],'bf'],['08.30',B0[1][1],'b0'],['10.15',B0[3][1],'b2'],borma,['13.00',B0[4][1],'bl'],['14.15',B0[5][1],'bi'],...B0.slice(6)],c:[pagiKabin('07.15'),...sisip(C0,'c3',jemput('13.00'))],bt:BT,ct:CT},
+A:{n:'Sesuai rencana',s:'Berangkat pagi, semua wahana jalan.',b:[sarapan('07.10'),titip('08.00'),['08.20',B0[0][1],'bf'],['08.30',B0[1][1],'b0'],['10.15',B0[3][1],'b2'],borma,ringan,['14.15',B0[5][1],'bi'],...B0.slice(6)],c:[pagiKabin('07.15'),...sisip(C0,'c3',jemput('13.00'))],bt:BT,ct:CT},
 B:{n:'Berangkat siang',s:'Urusan pagi di Bandung dulu, lalu naik ke Lembang.',bt:'Rabu 30 Desember. Pagi di Bandung, siang naik ke Lembang.',ct:'Kamis 31 Desember. Pagi santai, tidur siang, lalu kembang api.',
  b:[sarapan('07.00'),['07.40',[['Urusan pagi di Bandung','Datang awal supaya antreannya pendek.']],'B1'],titip('10.30'),ambil('bf','11.00'),ambil('b0','11.30','Jas hujan di tempat yang gampang diambil.'),siang('12.45','B4'),ambil('bi','14.00'),ambil('b4','14.30','Langsung istirahat. Pesan makan malam di lobi.'),hangat('B7')],
  c:[pagiKabin('08.15'),pagi,...sisip(C0,'c3',jemput('13.00')).slice(1)]},
@@ -271,7 +272,7 @@ s.innerHTML=D.map((d,i)=>{const [bg,ink,cd,ac,on,tt]=d.c.split(',');return `<sec
 // id: [menit perjalanan ke sini, menit minimum di sini, sifat]
 // l boleh dilewati, d dicentang saat berangkat, f jam tetap, angka = paling lambat (menit sejak 00.00)
 const W={a0:[20,45],a5:[10,0,1380],
-bf:[0,10],b0:[5,45,'d'],b1:[0,35,'l'],b2:[25,75],bl:[15,45],bo:[25,45],bi:[10,20,'l'],b4:[10,20],bc:[5,40,'l'],bq:[10,90,1170],
+bf:[0,10],b0:[5,45,'d'],b1:[0,35,'l'],b2:[25,75],bl:[15,45],bo:[25,45],bk:[5,35],bi:[10,20,'l'],b4:[10,20],bc:[5,40,'l'],bq:[10,90,1170],
 c0:[5,75],c1:[10,40,690],c2:[25,50],c3:[15,20],tb:[20,10],ta:[40,10],c4:[0,30,'d'],c5:[0,60,'f'],c6:[5,30,'l'],cc:[5,40,'l'],c7:[5,10,'f'],c8:[0,0],
 d0:[10,40,'l'],d1:[10,60,'f'],d2:[20,50],d3:[20,75,'l'],dm:[25,60],db:[30,25,'l'],dl:[10,45],dk:[30,30,'l'],dg:[10,5],d5:[10,0,1380],
 e0:[0,150,'d'],e1:[0,120],e2:[35,45],e3:[0,160,'d',915],ep:[20,45],ek:[15,30],ei:[20,45],
